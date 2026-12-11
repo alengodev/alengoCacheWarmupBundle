@@ -6,6 +6,7 @@ namespace Alengo\Bundle\AlengoCacheWarmupBundle\EventSubscriber;
 
 use Alengo\Bundle\AlengoCacheWarmupBundle\Message\SitemapCacheWarmup;
 use Sulu\Bundle\WebsiteBundle\Domain\Event\CacheClearedEvent;
+use Sulu\Component\Webspace\Analyzer\RequestAnalyzerInterface;
 use Sulu\Component\Webspace\Manager\WebspaceManagerInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\KernelInterface;
@@ -41,7 +42,9 @@ class CacheWarmupSubscriber implements EventSubscriberInterface
         $sitemap = null;
 
         foreach ($portalInformation as $item) {
-            if (null === $item->getLocalization() && 2 === $item->getType()) {
+            // The portal URL without a locale (a partial match): Sulu's PHPDoc says getLocalization() always returns a
+            // Localization, but here it is null.
+            if (null === $item->getLocalization() && RequestAnalyzerInterface::MATCH_TYPE_PARTIAL === $item->getType()) {
                 $webspaceName = $item->getPortal()->getName();
                 $webspaceKey = $item->getWebspaceKey();
                 $sitemap = 'https://' . $item->getUrl() . '/sitemap.xml';
